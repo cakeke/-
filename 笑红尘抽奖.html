@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>豪侠出世 - 笑红尘碎片抽奖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: "SimHei", "Microsoft YaHei", sans-serif;
+            background: linear-gradient(180deg, #1a1a2e, #16213e, #0f3460);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #fff;
+            overflow: hidden;
+        }
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            z-index: -1;
+        }
+        .lottery-wrapper {
+            background: rgba(10, 25, 47, 0.85);
+            border-radius: 24px;
+            padding: 60px;
+            text-align: center;
+            box-shadow: 0 0 50px rgba(0, 123, 255, 0.5);
+            border: 2px solid #007bff;
+            position: relative;
+        }
+        .lottery-wrapper::before {
+            content: "";
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #007bff, #ff4757, #007bff);
+            border-radius: 24px;
+            z-index: -1;
+            animation: glow 3s linear infinite;
+            background-size: 400% 400%;
+        }
+        @keyframes glow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .title {
+            font-size: 48px;
+            margin-bottom: 12px;
+            color: #ffd369;
+            text-shadow: 0 0 15px #ffd369;
+            letter-spacing: 3px;
+        }
+        .subtitle {
+            font-size: 20px;
+            margin-bottom: 40px;
+            color: #a5d7ff;
+        }
+        .multiplier-tip {
+            font-size: 24px;
+            margin: 25px 0;
+            color: #ff6b35;
+            height: 36px;
+            line-height: 36px;
+        }
+        .multiplier-tip span {
+            color: #ffd369;
+            font-weight: bold;
+            text-shadow: 0 0 10px #ffd369;
+        }
+        .reward-box {
+            width: 450px;
+            height: 180px;
+            line-height: 180px;
+            border: 4px solid #ffd369;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.6);
+            margin: 30px auto;
+            font-size: 42px;
+            color: #fff;
+            position: relative;
+            overflow: hidden;
+        }
+        .reward-box.active {
+            animation: flash 0.2s steps(2) infinite;
+        }
+        @keyframes flash {
+            0%, 100% { 
+                box-shadow: 0 0 20px #ffd369, inset 0 0 20px #ffd369;
+                color: #fff;
+            }
+            50% { 
+                box-shadow: 0 0 40px #ff4757, inset 0 0 40px #ff4757;
+                color: #ff4757;
+            }
+        }
+        .lottery-btn {
+            padding: 18px 60px;
+            font-size: 28px;
+            margin-top: 15px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ff6b35, #ff4757);
+            border: none;
+            border-radius: 15px;
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .lottery-btn::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.2), transparent);
+            transform: rotate(30deg);
+            animation: shine 2s linear infinite;
+        }
+        @keyframes shine {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(30deg) translateX(100%); }
+        }
+        .lottery-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(255, 71, 87, 0.5);
+            background: linear-gradient(135deg, #ff4757, #ff3838);
+        }
+        .lottery-btn:disabled {
+            background: linear-gradient(135deg, #6c757d, #343a40);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        .lottery-btn:disabled::after {
+            animation: none;
+        }
+        /* 关键修改：统计区域改为垂直三行布局 */
+        .stats {
+            margin-top: 35px;
+            font-size: 22px;
+            color: #a5d7ff;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .stats div {
+            line-height: 1.5;
+        }
+        .stats span {
+            color: #ffd369;
+            font-weight: bold;
+        }
+        .crystal-stat {
+            color: #ff4757;
+            font-size: 24px;
+        }
+        .crystal-stat span {
+            color: #ffd369;
+            text-shadow: 0 0 8px #ffd369;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars"></div>
+    <div class="lottery-wrapper">
+        <h1 class="title">豪侠出世</h1>
+        <p class="subtitle">笑红尘碎片 & 淬火结晶 专属抽奖</p>
+        
+        <div class="multiplier-tip">下次抽奖倍数：<span id="nextMultiplier">1</span>倍</div>
+        
+        <div class="reward-box" id="rewardBox">点击开始抽奖</div>
+        
+        <button class="lottery-btn" id="lotteryBtn">抽取奖励</button>
+        
+        <div class="stats">
+            <div>累计抽奖次数：<span id="drawCount">0</span></div>
+            <div>累计笑红尘碎片：<span id="totalFragment">0</span></div>
+            <div class="crystal-stat">累计淬火结晶：<span id="totalCrystal">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        // 奖励池配置
+        const rewardPool = [
+            { type: "碎片", value: 1, name: "笑红尘碎片" },
+            { type: "碎片", value: 5, name: "笑红尘碎片" },
+            { type: "碎片", value: 8, name: "笑红尘碎片" },
+            { type: "碎片", value: 10, name: "笑红尘碎片" },
+            { type: "结晶", value: 88, name: "淬火结晶" }
+        ];
+
+        // DOM 元素
+        const lotteryBtn = document.getElementById("lotteryBtn");
+        const rewardBox = document.getElementById("rewardBox");
+        const nextMultiplier = document.getElementById("nextMultiplier");
+        const drawCount = document.getElementById("drawCount");
+        const totalFragment = document.getElementById("totalFragment");
+        const totalCrystal = document.getElementById("totalCrystal");
+
+        // 状态变量
+        let currentMultiplier = 1;
+        let count = 0;
+        let frag = 0;
+        let crys = 0;
+
+        // 抽奖核心逻辑
+        lotteryBtn.addEventListener("click", function() {
+            rewardBox.classList.add("active");
+            lotteryBtn.disabled = true;
+
+            setTimeout(() => {
+                // 随机抽取基础奖励
+                const randomReward = rewardPool[Math.floor(Math.random() * rewardPool.length)];
+                // 拼接显示格式：名称+原数值*倍数
+                const displayText = `${randomReward.name} ${randomReward.value}*${currentMultiplier}`;
+                const finalValue = randomReward.value * currentMultiplier;
+
+                // 更新累计统计
+                count++;
+                if (randomReward.type === "碎片") {
+                    frag += finalValue;
+                } else {
+                    crys += finalValue;
+                }
+
+                // 更新页面显示
+                rewardBox.textContent = displayText;
+                drawCount.textContent = count;
+                totalFragment.textContent = frag;
+                totalCrystal.textContent = crys;
+
+                // 生成下次倍数
+                currentMultiplier = Math.floor(Math.random() * 10) + 1;
+                nextMultiplier.textContent = currentMultiplier;
+                // 高倍数提示
+                if (currentMultiplier >= 7) {
+                    nextMultiplier.style.color = "#ff4757";
+                    nextMultiplier.style.textShadow = "0 0 12px #ff4757";
+                } else {
+                    nextMultiplier.style.color = "#ffd369";
+                    nextMultiplier.style.textShadow = "0 0 10px #ffd369";
+                }
+
+                rewardBox.classList.remove("active");
+                lotteryBtn.disabled = false;
+            }, 1500);
+        });
+    </script>
+</body>
+</html>
